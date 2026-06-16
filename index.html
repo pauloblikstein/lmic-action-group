@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMIC Action Group</title>
+<meta name="description" content="Open, sourced evidence on academic and research conditions across low- and middle-income countries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,420;0,9..144,560;0,9..144,640;1,9..144,560&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F3EE; --panel:#FBFBF8; --ink:#19211E; --ink2:#4C564F; --ink3:#7C857E;
+  --line:#DBDCD3; --line2:#E8E9E1; --pine:#2C6A57; --pine-d:#1E4C3F; --brass:#9A7B3F;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --disp:"Fraunces",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+  display:flex;flex-direction:column;
+  background-image:radial-gradient(circle at 1px 1px, rgba(25,33,30,.045) 1px, transparent 0);
+  background-size:26px 26px;}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px;width:100%}
+a{color:var(--pine);text-decoration:none}
+
+/* ---------- masthead ---------- */
+header{padding:74px 0 8px}
+.brandmark{display:flex;align-items:center;gap:13px;margin-bottom:30px}
+.brandmark .glyph{width:38px;height:38px;flex:none}
+.brandmark .wm{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink2);font-weight:500;line-height:1.3}
+.brandmark .wm b{color:var(--ink);font-weight:600}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--pine);font-weight:500;display:flex;gap:.7em;align-items:center;flex-wrap:wrap}
+.eyebrow .sep{width:5px;height:5px;background:var(--brass);border-radius:50%;display:inline-block}
+h1{font-family:var(--disp);font-weight:640;font-size:clamp(40px,8vw,76px);line-height:.98;
+  letter-spacing:-.02em;margin:.3em 0 0}
+h1 em{font-style:italic;font-weight:560;color:var(--pine-d)}
+.dek{margin:1.1em 0 0;max-width:54ch;color:var(--ink2);font-size:17px;line-height:1.5}
+.dek b{color:var(--ink);font-weight:600}
+
+hr.rule{border:0;border-top:1px solid var(--line);margin:50px 0 0}
+
+/* ---------- resources ---------- */
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink3);font-weight:500;margin:48px 0 18px;display:flex;align-items:center;gap:12px}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.card{display:flex;gap:22px;align-items:flex-start;text-decoration:none;color:inherit;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px 26px;transition:border-color .2s, box-shadow .2s, transform .2s;position:relative}
+.card:hover{border-color:var(--pine);box-shadow:0 10px 34px rgba(30,76,63,.12);transform:translateY(-2px)}
+.card:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
+.card .idx{font-family:var(--mono);font-size:13px;color:var(--brass);font-weight:600;padding-top:5px;flex:none;width:26px}
+.card .body{flex:1;min-width:0}
+.card .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.card h2{font-family:var(--disp);font-weight:560;font-size:25px;letter-spacing:-.01em;margin:5px 0 8px}
+.card p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5;max-width:60ch}
+.card .meta{margin-top:13px;display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-family:var(--mono);font-size:10.5px;color:var(--ink2);background:var(--paper);
+  border:1px solid var(--line);border-radius:999px;padding:4px 10px;line-height:1.2}
+.card .arrow{flex:none;align-self:center;color:var(--ink3);transition:transform .2s, color .2s;font-size:22px}
+.card:hover .arrow{color:var(--pine);transform:translateX(4px)}
+
+.upcoming{margin:16px 2px 0;font-family:var(--mono);font-size:12px;color:var(--ink3)}
+
+/* ---------- footer ---------- */
+footer{margin-top:auto;padding:56px 0 40px}
+footer .inner{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--ink3);line-height:1.6}
+footer b{color:var(--ink2);font-weight:600}
+
+@media(max-width:560px){
+  header{padding:48px 0 4px}
+  .card{flex-direction:column;gap:12px;padding:22px 20px}
+  .card .arrow{align-self:flex-start}
+  .card .idx{padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brandmark">
+      <svg class="glyph" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="#2C6A57" stroke-width="1.4"/>
+        <path d="M20 1.5 Q31 20 20 38.5 Q9 20 20 1.5 Z" fill="none" stroke="#9A7B3F" stroke-width="1.1"/>
+        <line x1="2" y1="20" x2="38" y2="20" stroke="#9A7B3F" stroke-width="1.1"/>
+        <circle cx="20" cy="20" r="2.6" fill="#2C6A57"/>
+      </svg>
+      <div class="wm"><b>LMIC Action Group</b><br>open evidence for global research equity</div>
+    </div>
+
+    <div class="eyebrow">Low- &amp; middle-income countries<span class="sep"></span>open, sourced evidence</div>
+    <!-- Mission copy below is a starting draft — edit freely. -->
+    <h1>LMIC <em>Action</em> Group</h1>
+    <p class="dek">We assemble open, carefully sourced evidence on academic and research conditions across low- and middle-income countries &mdash; so comparisons rest on <b>real, cited figures</b> rather than guesswork. This is where that work is published.</p>
+  </header>
+
+  <div class="sec-label">Resources</div>
+
+  <a class="card" href="academic-salaries-summary.html">
+    <div class="idx">01</div>
+    <div class="body">
+      <div class="kicker">Interactive data &middot; 14 countries</div>
+      <h2>Academic Salaries Summary</h2>
+      <p>Annual pay for assistant professors, postdocs and doctoral students across fourteen countries, in nominal US dollars at World Bank 2024 exchange rates. Every figure is drawn from a cited source and rated for reliability; data gaps are marked, never filled.</p>
+      <div class="meta">
+        <span class="tag">Assistant professors</span>
+        <span class="tag">Postdocs</span>
+        <span class="tag">Doctoral students</span>
+        <span class="tag">Nominal USD</span>
+      </div>
+    </div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+  </a>
+
+  <p class="upcoming">More resources in preparation.</p>
+
+  <footer>
+    <div class="inner">
+      <span><b>LMIC Action Group</b> &middot; compiled 2026</span>
+      <span>Static site &middot; hosted on GitHub Pages</span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
