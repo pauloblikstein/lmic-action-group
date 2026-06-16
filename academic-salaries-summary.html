@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic Salaries by Country — Nominal USD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,420;9..144,560;9..144,640&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F3EE; --panel:#FBFBF8; --ink:#19211E; --ink2:#4C564F; --ink3:#7C857E;
+  --line:#DBDCD3; --line2:#E8E9E1; --pine:#2C6A57; --pine-d:#1E4C3F; --brass:#9A7B3F;
+  --rel-HR:#2C6A57; --rel-MR:#3565A0; --rel-LR:#BC7A21; --rel-VL:#8A8A81; --rel-na:#A8AAA0;
+  --clay:#9C4A3C;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --disp:"Fraunces",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;font-weight:400;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 1px 1px, rgba(25,33,30,.045) 1px, transparent 0);
+  background-size:26px 26px;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+a{color:var(--pine);text-decoration:none;border-bottom:1px solid rgba(44,106,87,.3)}
+a:hover{border-bottom-color:var(--pine)}
+
+/* ---------- masthead ---------- */
+header{padding:54px 0 22px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--pine);font-weight:500;display:flex;gap:.7em;align-items:center;flex-wrap:wrap}
+.eyebrow .sep{width:5px;height:5px;background:var(--brass);border-radius:50%;display:inline-block}
+h1{font-family:var(--disp);font-weight:640;font-size:clamp(28px,4.8vw,47px);line-height:1.03;
+  letter-spacing:-.012em;margin:.34em 0 0;max-width:22ch}
+h1 em{font-style:italic;font-weight:560;color:var(--pine-d)}
+.dek{margin:.95em 0 0;max-width:62ch;color:var(--ink2);font-size:16.5px;line-height:1.5}
+.dek b{color:var(--ink);font-weight:600}
+.methods{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.method{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;line-height:1.2}
+.method b{color:var(--ink);font-weight:600}
+
+hr.rule{border:0;border-top:1px solid var(--line);margin:30px 0}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:0;z-index:30;background:rgba(242,243,238,.86);
+  backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--line);
+  padding:11px 0;margin-bottom:4px}
+.controls .row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.ctl{display:flex;align-items:center;gap:9px}
+.ctl-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink2);
+  background:none;border:0;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+
+/* ---------- panel/card ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:22px 22px 8px;margin:22px 0;box-shadow:0 1px 0 rgba(25,33,30,.03)}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.panel-title{font-family:var(--disp);font-weight:560;font-size:21px;letter-spacing:-.01em}
+.panel-sub{font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+
+/* ---------- chart ---------- */
+#chart{width:100%;height:auto;display:block;font-family:var(--sans)}
+.bar-track{fill:var(--line2)}
+.bar.dev{fill:rgba(44,106,87,.30);stroke:var(--pine);stroke-width:.8}
+.bar.emrg{fill:rgba(154,123,63,.26);stroke:var(--brass);stroke-width:.8}
+.bar,.reldot,.avgnotch,.barlabel,.vlabel{transition:x .55s cubic-bezier(.4,0,.2,1),
+  width .55s cubic-bezier(.4,0,.2,1),y .55s cubic-bezier(.4,0,.2,1),
+  cx .55s cubic-bezier(.4,0,.2,1),cy .55s cubic-bezier(.4,0,.2,1),opacity .35s}
+.barrow-g{transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.clabel{font-size:12px;fill:var(--ink);font-weight:500}
+.clabel.muted{fill:var(--ink3)}
+.vlabel{font-family:var(--mono);font-size:11px;fill:var(--ink2);font-weight:500}
+.avgnotch{stroke:var(--ink);stroke-width:1.6}
+.axis line{stroke:var(--line)}
+.axis text{font-family:var(--mono);font-size:10px;fill:var(--ink3)}
+.axis .baseline{stroke:var(--ink3)}
+.nodata{font-family:var(--mono);font-size:10.5px;fill:var(--ink3);font-style:italic}
+.chart-legend{display:flex;flex-wrap:wrap;gap:7px 18px;padding:10px 2px 14px;
+  font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.lg{display:inline-flex;align-items:center;gap:7px}
+.lg .sw{width:13px;height:13px;border-radius:3px;display:inline-block}
+.lg .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tip{position:fixed;pointer-events:none;z-index:60;background:var(--ink);color:#fff;
+  border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.45;max-width:250px;
+  box-shadow:0 8px 26px rgba(25,33,30,.28);opacity:0;transition:opacity .12s;font-family:var(--sans)}
+.tip b{font-weight:600}
+.tip .t-fig{font-family:var(--mono);font-size:12px}
+.tip .t-rel{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em}
+
+/* ---------- tables ---------- */
+.stage-block{margin:30px 0}
+.stage-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 2px 10px}
+.stage-h .n{font-family:var(--mono);font-size:12px;color:var(--brass);font-weight:600}
+.stage-h h2{font-family:var(--disp);font-weight:560;font-size:25px;letter-spacing:-.01em;margin:0}
+.stage-h .desc{color:var(--ink2);font-size:14px;max-width:54ch}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink3);font-weight:500;text-align:right;padding:11px 13px;border-bottom:1px solid var(--line);
+  white-space:nowrap;background:var(--panel)}
+thead th.l{text-align:left}
+thead tr.grp th{text-align:center;border-bottom:1px solid var(--line2);padding-bottom:5px;color:var(--ink2)}
+thead tr.grp th.nom{color:var(--pine)}
+thead tr.grp th.ppp{color:var(--brass)}
+tbody td{padding:11px 13px;border-bottom:1px solid var(--line2);text-align:right;
+  font-family:var(--mono);font-size:13px;color:var(--ink);white-space:nowrap;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+td.country{text-align:left;font-family:var(--sans);font-weight:500;font-size:14px;cursor:pointer;
+  position:relative;min-width:150px}
+td.country .nm{display:inline-flex;align-items:center;gap:8px}
+td.country .caret{color:var(--ink3);font-size:11px;transition:transform .2s;display:inline-block}
+tr.open td.country .caret{transform:rotate(90deg)}
+.grp-tag{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 6px;border-radius:5px;font-weight:600}
+.grp-tag.dev{color:var(--pine-d);background:rgba(44,106,87,.13)}
+.grp-tag.emrg{color:#7a5e29;background:rgba(154,123,63,.15)}
+.flag{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--clay);background:rgba(156,74,60,.1);border-radius:5px;padding:2px 5px;font-weight:600;cursor:help}
+.dash{color:var(--ink3)}
+.relchip{display:inline-block;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.04em;
+  color:#fff;border-radius:6px;padding:3px 8px;min-width:30px;text-align:center}
+.relchip.HR{background:var(--rel-HR)} .relchip.MR{background:var(--rel-MR)}
+.relchip.LR{background:var(--rel-LR)} .relchip.VL{background:var(--rel-VL)}
+.relchip.na{background:transparent;color:var(--rel-na);border:1px dashed var(--rel-na)}
+td.gapcell{text-align:left;color:var(--ink3);font-family:var(--sans);font-size:13px;font-style:italic}
+tr.detail td{padding:0;border-bottom:1px solid var(--line2);background:#F7F8F3}
+.detail-in{padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px 26px;font-family:var(--sans);text-align:left;white-space:normal}
+.detail-in .d-k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.detail-in .d-v{font-size:13px;color:var(--ink);line-height:1.5}
+.detail-in .d-v.mono{font-family:var(--mono);font-size:12.5px}
+.detail-in .d-note{grid-column:1/-1}
+.detail-in .d-src a{font-size:12.5px;display:block;margin-top:3px}
+
+/* ---------- legend strip ---------- */
+.legend-strip{display:flex;flex-wrap:wrap;gap:9px 20px;margin:8px 2px 2px;
+  font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.legend-strip .item{display:inline-flex;align-items:center;gap:7px}
+
+/* ---------- sources/details ---------- */
+details.src{margin:34px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+details.src>summary{cursor:pointer;list-style:none;padding:18px 22px;font-family:var(--disp);
+  font-weight:560;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+details.src>summary::-webkit-details-marker{display:none}
+details.src>summary .hint{font-family:var(--mono);font-size:11.5px;color:var(--ink3);font-weight:400}
+details.src>summary .chev{transition:transform .2s;color:var(--ink3)}
+details.src[open]>summary .chev{transform:rotate(180deg)}
+.src-body{padding:4px 22px 24px;border-top:1px solid var(--line2)}
+.src-body h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--brass);margin:22px 0 9px;font-weight:600}
+.bib{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.bib li{font-size:13.5px;color:var(--ink2);line-height:1.45;padding-left:18px;position:relative}
+.bib li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brass)}
+.bib li b{color:var(--ink);font-weight:600}
+.factbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin-top:6px}
+.factbl th,.factbl td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line2)}
+.factbl th{color:var(--ink3);font-weight:500;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.factbl td:first-child,.factbl th:first-child{text-align:left;color:var(--ink)}
+.caveats{font-size:13.5px;color:var(--ink2);line-height:1.55;max-width:78ch}
+.caveats p{margin:9px 0}
+.caveats b{color:var(--ink)}
+
+footer{padding:30px 0 60px;color:var(--ink3);font-family:var(--mono);font-size:11.5px;line-height:1.6}
+footer a{color:var(--ink2)}
+
+@media(max-width:640px){
+  header{padding:38px 0 16px}
+  .panel{padding:18px 14px 6px;border-radius:12px}
+  .detail-in{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .controls{position:static;background:none}
+  .tip{display:none}
+  body{background:#fff}
+  details.src[open] .src-body{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Academic compensation<span class="sep"></span>14 countries<span class="sep"></span>annual US dollars<span class="sep"></span>Version 1 · nominal</div>
+    <h1>Annual salaries of graduate students and Early Career Scholars, <em>worldwide</em></h1>
+    <p class="dek">Annual academic pay for <b>assistant professors</b>, <b>postdocs</b> and <b>doctoral students</b> across fourteen countries, in nominal US dollars at World Bank 2024 exchange rates. Every figure is drawn from a cited source and rated for reliability by source quality. <b>No numbers are fabricated</b> &mdash; where standardized data does not exist, the cell is marked as a gap.</p>
+    <div class="methods" id="methods"></div>
+  </header>
+</div>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="row" id="ctlrow"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title" id="chartTitle">Range by country</div>
+      <div class="panel-sub" id="chartSub"></div>
+    </div>
+    <svg id="chart" role="img" aria-label="Salary range comparison by country"></svg>
+    <div class="chart-legend" id="chartLegend"></div>
+  </section>
+
+  <div id="tables"></div>
+
+  <details class="src" id="sourcesBlock">
+    <summary>
+      <span>Sources, factors &amp; caveats</span>
+      <span class="hint">click to expand / collapse <span class="chev">&#9662;</span></span>
+    </summary>
+    <div class="src-body" id="srcBody"></div>
+  </details>
+
+  <footer>
+    Built from official pay scales, union statistics, scholarship tables and reputable reporting, compiled June 2026.
+    Nominal-USD uses World Bank 2024 market exchange rates; PPP-USD uses World Bank 2024 PPP conversion factors.
+    Salaries and exchange rates change over time &mdash; re-verify before republication.
+  </footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"countries": [{"name": "USA", "cur": "USD", "grp": "dev", "fx": 1.0, "ppp": 1.0, "stages": {"senior": {"local": {"lo": 105039, "av": null, "hi": 181273}, "nom": {"lo": 105039, "av": null, "hi": 181273}, "ppp": {"lo": 105039, "av": null, "hi": 181273}, "rel": "HR", "basis": "gross", "flags": [], "note": "All-institutions full-prof avg $105,039; doctoral-university avg $181,273 (AAUP 2024-25).", "fund": null, "src": ["aaup"]}, "assistant": {"local": {"lo": 53320, "av": 72126, "hi": 72331}, "nom": {"lo": 53320, "av": 72126, "hi": 72331}, "ppp": {"lo": 53320, "av": 72126, "hi": 72331}, "rel": "HR", "basis": "gross", "flags": [], "note": "National avg $72,126; private-independent $53,320, public $72,331.", "fund": null, "src": ["aaup"]}, "postdoc": {"local": {"lo": 62652, "av": null, "hi": 75564}, "nom": {"lo": 62652, "av": null, "hi": 75564}, "ppp": {"lo": 62652, "av": null, "hi": 75564}, "rel": "HR", "basis": "gross", "flags": [], "note": "NIH NRSA FY2025 floor-to-ceiling; many institutions pay above (e.g., Stanford base $76,383).", "fund": null, "src": ["nih", "stanford"]}, "doctoral": {"local": {"lo": 30000, "av": null, "hi": 50000}, "nom": {"lo": 30000, "av": null, "hi": 50000}, "ppp": {"lo": 30000, "av": null, "hi": 50000}, "rel": "MR", "basis": "gross", "flags": [], "note": "Typical RA/TA stipend range; NIH caps grad compensation at $62,232.", "fund": "Employment (RA/TA) or fellowship · ~5 yrs", "src": ["nih", "stanford"]}}}, {"name": "Sweden", "cur": "SEK", "grp": "dev", "fx": 10.567636, "ppp": 8.490485, "stages": {"senior": {"local": {"lo": 704400, "av": 836400, "hi": 960000}, "nom": {"lo": 66656, "av": 79147, "hi": 90843}, "ppp": {"lo": 82963, "av": 98510, "hi": 113068}, "rel": "MR", "basis": "gross", "flags": [], "note": "Professor median SEK 69,700/mo; typical SEK 58,700-80,000/mo (Saco, 2025).", "fund": null, "src": ["sulf"]}, "assistant": {"local": {"lo": 537120, "av": null, "hi": 587520}, "nom": {"lo": 50827, "av": null, "hi": 55596}, "ppp": {"lo": 63261, "av": null, "hi": 69197}, "rel": "MR", "basis": "gross", "flags": [], "note": "Bitradande lektor SEK 44,760-48,960/mo (SULF 2024).", "fund": null, "src": ["sulf"]}, "postdoc": {"local": {"lo": 384000, "av": null, "hi": 456000}, "nom": {"lo": 36337, "av": null, "hi": 43151}, "ppp": {"lo": 45227, "av": null, "hi": 53707}, "rel": "MR", "basis": "gross", "flags": [], "note": "Employment contract SEK 32,000-38,000/mo; some on tax-free stipends.", "fund": null, "src": ["sulf"]}, "doctoral": {"local": {"lo": 396000, "av": null, "hi": 450000}, "nom": {"lo": 37473, "av": null, "hi": 42583}, "ppp": {"lo": 46640, "av": null, "hi": 53001}, "rel": "HR", "basis": "gross", "flags": [], "note": "Doktorand ladder SEK 33,000 start -> 37,500 (80%) (Uppsala Saco-S, from 2025-10-01).", "fund": "Employment salary · ~4 yrs", "src": ["saco"]}}}, {"name": "France", "cur": "EUR", "grp": "dev", "fx": 0.92389, "ppp": 0.681239, "stages": {"senior": {"local": {"lo": 39600, "av": 68400, "hi": 77340}, "nom": {"lo": 42862, "av": 74035, "hi": 83711}, "ppp": {"lo": 58129, "av": 100405, "hi": 113528}, "rel": "HR", "basis": "gross", "flags": [], "note": "Professeur des universites: 2e classe entry ~EUR3,300/mo -> classe exceptionnelle ~EUR6,445/mo brut.", "fund": null, "src": ["pufr"]}, "assistant": {"local": {"lo": 27587, "av": null, "hi": 48306}, "nom": {"lo": 29860, "av": null, "hi": 52285}, "ppp": {"lo": 40495, "av": null, "hi": 70909}, "rel": "HR", "basis": "gross", "flags": [], "note": "Maitre de conferences classe normale EUR2,298.91-4,025.52/mo brut.", "fund": null, "src": ["mcf"]}, "postdoc": {"local": {"lo": 32400, "av": null, "hi": 42000}, "nom": {"lo": 35069, "av": null, "hi": 45460}, "ppp": {"lo": 47560, "av": null, "hi": 61652}, "rel": "LR", "basis": "gross", "flags": ["estimate"], "note": "CNRS/contractual researcher ~EUR2,700-3,500/mo brut (estimate; no single national grid).", "fund": null, "src": ["cnrsfr"]}, "doctoral": {"local": {"lo": null, "av": 26400, "hi": null}, "nom": {"lo": null, "av": 28575, "hi": null}, "ppp": {"lo": null, "av": 38753, "hi": null}, "rel": "HR", "basis": "gross", "flags": [], "note": "Contrat doctoral statutory EUR2,200/mo brut (2025); EUR2,100 in 2024, EUR2,300 in 2026.", "fund": "Employment contract · 3 yrs (many humanities theses unfunded)", "src": ["legi"]}}}, {"name": "Brazil", "cur": "BRL", "grp": "emrg", "fx": 5.388935, "ppp": 2.487317, "stages": {"senior": {"local": {"lo": null, "av": 268533, "hi": null}, "nom": {"lo": null, "av": 49830, "hi": null}, "ppp": {"lo": null, "av": 107961, "hi": null}, "rel": "HR", "basis": "gross", "flags": [], "note": "Federal Titular with dedicacao exclusiva R$22,377.72/mo (UFU/UFBA table, eff. 01/01/2025).", "fund": null, "src": ["ufu"]}, "assistant": {"local": {"lo": null, "av": 141600, "hi": null}, "nom": {"lo": null, "av": 26276, "hi": null}, "ppp": {"lo": null, "av": 56929, "hi": null}, "rel": "MR", "basis": "gross", "flags": ["approx"], "note": "Adjunto (doctorate, DE) ~R$11,800/mo; varies by level/step.", "fund": null, "src": ["ufu"]}, "postdoc": {"local": {"lo": null, "av": 62400, "hi": null}, "nom": {"lo": null, "av": 11579, "hi": null}, "ppp": {"lo": null, "av": 25087, "hi": null}, "rel": "HR", "basis": "stipend", "flags": [], "note": "CNPq PD R$5,200/mo (FAPESP raised to R$12,570/mo from Aug 2025).", "fund": "Stipend/fellowship (no labour benefits)", "src": ["cnpq"]}, "doctoral": {"local": {"lo": 37200, "av": null, "hi": 40920}, "nom": {"lo": 6903, "av": null, "hi": 7593}, "ppp": {"lo": 14956, "av": null, "hi": 16451}, "rel": "HR", "basis": "stipend", "flags": [], "note": "CNPq/CAPES GD R$3,100/mo -> ~R$3,410 after 2025 readjustment.", "fund": "Stipend/fellowship · ~48 mo (no ferias/13o)", "src": ["cnpq"]}}}, {"name": "Thailand", "cur": "THB", "grp": "emrg", "fx": 35.293538, "ppp": 10.492373, "stages": {"senior": {"local": {"lo": null, "av": 1158960, "hi": null}, "nom": {"lo": null, "av": 32838, "hi": null}, "ppp": {"lo": null, "av": 110457, "hi": null}, "rel": "MR", "basis": "gross", "flags": [], "note": "Professor avg THB96,580/mo (Naresuan official scale, 2025).", "fund": null, "src": ["thai"]}, "assistant": {"local": {"lo": null, "av": 679260, "hi": null}, "nom": {"lo": null, "av": 19246, "hi": null}, "ppp": {"lo": null, "av": 64738, "hi": null}, "rel": "MR", "basis": "gross", "flags": [], "note": "Assistant professor avg THB56,605/mo; PhD lecturer entry ~THB35,000/mo.", "fund": null, "src": ["thai"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": ["thai"]}, "doctoral": {"gap": true, "rel": "—", "note": "Largely scholarship-funded (e.g., Royal Golden Jubilee PhD); no standardized stipend located.", "fund": "Scholarship/fellowship (programme-dependent)", "src": []}}}, {"name": "Colombia", "cur": "COP", "grp": "emrg", "fx": 4074.434167, "ppp": 1443.718515, "stages": {"senior": {"local": {"lo": null, "av": 126000000, "hi": null}, "nom": {"lo": null, "av": 30925, "hi": null}, "ppp": {"lo": null, "av": 87275, "hi": null}, "rel": "MR", "basis": "gross", "flags": [], "note": "Planta titular avg ~COP10.5M/mo (U. Antioquia study 2024); point-based (Decreto 1279, valor del punto COP20,895 in 2024). A few 'megasalarios' reach COP40-60M/mo.", "fund": null, "src": ["co1279"]}, "assistant": {"local": {"lo": null, "av": 48000000, "hi": null}, "nom": {"lo": null, "av": 11781, "hi": null}, "ppp": {"lo": null, "av": 33247, "hi": null}, "rel": "MR", "basis": "gross", "flags": ["approx"], "note": "Profesor asistente ~COP4M/mo; point-based, varies with credentials.", "fund": null, "src": ["co1279"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": ["minc"]}, "doctoral": {"local": {"lo": 36000000, "av": null, "hi": 48000000}, "nom": {"lo": 8836, "av": null, "hi": 11781}, "ppp": {"lo": 24936, "av": null, "hi": 33247}, "rel": "LR", "basis": "stipend", "flags": ["verify"], "note": "Minciencias becas (doctorados nacionales) sostenimiento ~COP3-4M/mo (verify exact convocatoria).", "fund": "Stipend/beca · programme-dependent", "src": ["minc"]}}}, {"name": "Philippines", "cur": "PHP", "grp": "emrg", "fx": 57.290655, "ppp": 19.356533, "stages": {"senior": {"local": {"lo": 1080936, "av": null, "hi": 2009184}, "nom": {"lo": 18868, "av": null, "hi": 35070}, "ppp": {"lo": 55843, "av": null, "hi": 103799}, "rel": "HR", "basis": "gross", "flags": [], "note": "SUC Professor I PHP90,078/mo up to Professor VI / SG-30 PHP167,432/mo (DBM-CHED, EO 64, eff. 01/01/2025).", "fund": null, "src": ["dbm"]}, "assistant": {"local": {"lo": null, "av": 439428, "hi": null}, "nom": {"lo": null, "av": 7670, "hi": null}, "ppp": {"lo": null, "av": 22702, "hi": null}, "rel": "HR", "basis": "gross", "flags": [], "note": "Assistant Professor I PHP36,619/mo; Instructor I (entry, SG-12) PHP32,245/mo.", "fund": null, "src": ["dbm"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": ["dbm"]}, "doctoral": {"gap": true, "rel": "—", "note": "DOST-SEI / CHED scholarships; no standardized stipend located.", "fund": "Scholarship (DOST-SEI/CHED), programme-dependent", "src": []}}}, {"name": "Pakistan", "cur": "PKR", "grp": "emrg", "fx": 278.580716, "ppp": 66.959149, "stages": {"senior": {"local": {"lo": 4738500, "av": null, "hi": 8213400}, "nom": {"lo": 17009, "av": null, "hi": 29483}, "ppp": {"lo": 70767, "av": null, "hi": 122663}, "rel": "HR", "basis": "gross", "flags": [], "note": "Professor (Tenure Track System) PKR394,875-684,450/mo (HEC notification 2021). BPS-equivalent far lower.", "fund": null, "src": ["hec"]}, "assistant": {"local": {"lo": 2106000, "av": null, "hi": 4277700}, "nom": {"lo": 7560, "av": null, "hi": 15355}, "ppp": {"lo": 31452, "av": null, "hi": 63885}, "rel": "HR", "basis": "gross", "flags": [], "note": "Assistant professor (TTS) PKR175,500-356,475/mo. BPS-19 basic far lower.", "fund": null, "src": ["hec"]}, "postdoc": {"local": {"lo": null, "av": 1800000, "hi": null}, "nom": {"lo": null, "av": 6461, "hi": null}, "ppp": {"lo": null, "av": 26882, "hi": null}, "rel": "HR", "basis": "gross", "flags": [], "note": "HEC Interim Placement of Fresh PhDs (IPFP) fellow PKR150,000/mo.", "fund": null, "src": ["ipfp"]}, "doctoral": {"local": {"lo": 480000, "av": null, "hi": 720000}, "nom": {"lo": 1723, "av": null, "hi": 2585}, "ppp": {"lo": 7169, "av": null, "hi": 10753}, "rel": "MR", "basis": "stipend", "flags": ["verify"], "note": "HEC indigenous PhD scholarship ~PKR40,000-60,000/mo (verify current schedule).", "fund": "Stipend/scholarship (HEC), programme-dependent", "src": ["hecphd"]}}}, {"name": "India", "cur": "INR", "grp": "emrg", "fx": 83.669282, "ppp": 20.421988, "stages": {"senior": {"local": {"lo": 1730400, "av": null, "hi": 3300000}, "nom": {"lo": 20681, "av": null, "hi": 39441}, "ppp": {"lo": 84732, "av": null, "hi": 161591}, "rel": "HR", "basis": "basic -> gross", "flags": [], "note": "Professor (Academic Level 14) basic INR1,44,200/mo; gross ~INR2,75,000/mo with DA/HRA. IITs higher.", "fund": null, "src": ["ugc"]}, "assistant": {"local": {"lo": 692400, "av": null, "hi": 1368000}, "nom": {"lo": 8275, "av": null, "hi": 16350}, "ppp": {"lo": 33905, "av": null, "hi": 66987}, "rel": "HR", "basis": "basic -> gross", "flags": [], "note": "Assistant professor (Level 10) basic INR57,700/mo; gross INR1,01,500-1,14,000/mo. Private institutions INR40k-60k/mo.", "fund": null, "src": ["ugc"]}, "postdoc": {"local": {"lo": null, "av": 780000, "hi": null}, "nom": {"lo": null, "av": 9322, "hi": null}, "ppp": {"lo": null, "av": 38194, "hi": null}, "rel": "HR", "basis": "gross", "flags": [], "note": "ICMR PDF INR65,000/mo (+HRA +INR3L/yr contingency); SERB N-PDF ~INR55,000/mo.", "fund": null, "src": ["icmr"]}, "doctoral": {"local": {"lo": 444000, "av": null, "hi": 504000}, "nom": {"lo": 5307, "av": null, "hi": 6024}, "ppp": {"lo": 21741, "av": null, "hi": 24679}, "rel": "HR", "basis": "stipend", "flags": [], "note": "UGC JRF INR37,000/mo (2 yrs) -> SRF INR42,000/mo. CSIR-NET lower; PMRF INR70k-80k/mo higher.", "fund": "Stipend/fellowship · ~5 yrs", "src": ["ugc"]}}}, {"name": "Senegal", "cur": "XOF", "grp": "emrg", "fx": 606.345298, "ppp": 212.040443, "stages": {"senior": {"local": {"lo": null, "av": 11907000, "hi": null}, "nom": {"lo": null, "av": 19637, "hi": null}, "ppp": {"lo": null, "av": 56154, "hi": null}, "rel": "LR", "basis": "base", "flags": ["proposed", "dated"], "note": "Professeur titulaire ~992,250 FCFA/mo base (SNESUP proposed grid, 2010; contested). Pay revalued 2023-24 via monthly research premium.", "fund": null, "src": ["sen"]}, "assistant": {"local": {"lo": null, "av": 5429592, "hi": null}, "nom": {"lo": null, "av": 8955, "hi": null}, "ppp": {"lo": null, "av": 25606, "hi": null}, "rel": "LR", "basis": "base", "flags": ["proposed", "dated"], "note": "Assistant ~452,466 FCFA/mo base (indice 1368, 2010 proposed grid). Maitre de conferences ~592,373 FCFA/mo.", "fund": null, "src": ["sen"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": []}, "doctoral": {"gap": true, "rel": "—", "note": "Limited structured funding; some bourses exist. No standardized stipend located.", "fund": "Limited bourses, programme-dependent", "src": []}}}, {"name": "Ecuador", "cur": "USD", "grp": "emrg", "fx": 1.0, "ppp": 0.434002, "stages": {"senior": {"local": {"lo": null, "av": 35604, "hi": null}, "nom": {"lo": null, "av": 35604, "hi": null}, "ppp": {"lo": null, "av": 82036, "hi": null}, "rel": "LR", "basis": "net", "flags": ["dated"], "note": "Profesor principal ~$2,967/mo; profesor agregado ~$2,518/mo (SENESCYT figures, ~2013).", "fund": null, "src": ["ces"]}, "assistant": {"local": {"lo": null, "av": 20112, "hi": null}, "nom": {"lo": null, "av": 20112, "hi": null}, "ppp": {"lo": null, "av": 46341, "hi": null}, "rel": "LR", "basis": "net", "flags": ["dated"], "note": "Profesor auxiliar ~$1,676/mo (2013). Private-sector $400-$1,200/mo.", "fund": null, "src": ["ces"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": []}, "doctoral": {"gap": true, "rel": "—", "note": "SENESCYT becas; no standardized stipend figure located.", "fund": "Scholarship/beca (programme-dependent)", "src": []}}}, {"name": "Indonesia", "cur": "IDR", "grp": "emrg", "fx": 15855.448287, "ppp": 4747.908576, "stages": {"senior": {"local": {"lo": 142800000, "av": 180000000, "hi": 454800000}, "nom": {"lo": 9006, "av": 11353, "hi": 28684}, "ppp": {"lo": 30076, "av": 37911, "hi": 95790}, "rel": "MR", "basis": "gross w/ allowances", "flags": [], "note": "Guru besar all-in ~Rp11.9-37.9M/mo (base + tunjangan kehormatan + profesi), PP 5/2024.", "fund": null, "src": ["idn"]}, "assistant": {"local": {"lo": null, "av": 48000000, "hi": null}, "nom": {"lo": null, "av": 3027, "hi": null}, "ppp": {"lo": null, "av": 10110, "hi": null}, "rel": "MR", "basis": "gross w/ allowances", "flags": [], "note": "Asisten ahli total ~Rp4M/mo. National survey: 42.9% of lecturers earn fixed pay below Rp3M/mo.", "fund": null, "src": ["idn"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": []}, "doctoral": {"gap": true, "rel": "—", "note": "LPDP/BPI scholarships; no standardized per-student stipend located.", "fund": "Scholarship (LPDP/BPI), programme-dependent", "src": []}}}, {"name": "Ghana", "cur": "GHS", "grp": "emrg", "fx": 14.181942, "ppp": 4.233403, "stages": {"senior": {"gap": true, "rel": "—", "note": "Professor-grade figure not located (Single Spine senior grades).", "fund": null, "src": ["utag"]}, "assistant": {"local": {"lo": 24000, "av": null, "hi": 43200}, "nom": {"lo": 1692, "av": null, "hi": 3046}, "ppp": {"lo": 5669, "av": null, "hi": 10205}, "rel": "LR", "basis": "gross", "flags": ["dated"], "note": "Entry lecturer GHC2,000-3,600/mo (2021-22 reporting; cedi has since depreciated). UTAG demanded >=US$2,000/mo.", "fund": null, "src": ["utag"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": []}, "doctoral": {"gap": true, "rel": "—", "note": "GETFund / institutional scholarships; no standardized stipend located.", "fund": "Scholarship (GETFund), programme-dependent", "src": []}}}, {"name": "Ethiopia", "cur": "ETB", "grp": "emrg", "fx": 82.601336, "ppp": 27.143917, "stages": {"senior": {"gap": true, "rel": "—", "note": "Top of the 22-grade JEG scale; precise professor figure not located (PhD lecturer cited ~14,000 birr/mo).", "fund": null, "src": ["eth"]}, "assistant": {"local": {"lo": null, "av": 135660, "hi": null}, "nom": {"lo": null, "av": 1642, "hi": null}, "ppp": {"lo": null, "av": 4998, "hi": null}, "rel": "MR", "basis": "gross", "flags": ["proxy"], "note": "Lecturer grade gross 11,305 birr/mo (post-2019 JEG) shown as nearest available entry-academic figure; 8-yr lecturer ~12,000 birr/mo.", "fund": null, "src": ["eth"]}, "postdoc": {"gap": true, "rel": "—", "note": "No standardized national postdoc figure located.", "fund": null, "src": []}, "doctoral": {"gap": true, "rel": "—", "note": "Typically graduate-assistant employment; no standardized stipend located.", "fund": "Employment (graduate assistant), amount not located", "src": []}}}], "sources": {"aaup": {"label": "AAUP, Annual Report on the Economic Status of the Profession 2024-25", "url": "https://www.aaup.org/reports-publications/aaup-policies-reports/topical-reports/annual-report-economic-status-profession-24-25"}, "nih": {"label": "NIH NRSA stipend notices NOT-OD-25-105 / NOT-OD-26-044", "url": "https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-105.html"}, "stanford": {"label": "Stanford ORA, NIH Graduate Student Compensation", "url": "https://ora.stanford.edu/resources/proposal-preparation-resources/budgets-and-budget-justifications/nih-graduate-student"}, "saco": {"label": "Saco-S Uppsala, doctoral salary agreement (from 2025-10-01)", "url": "https://www.saco.fackorg.uu.se/w/sa/en/laws-and-agreements/salary-agreement-doctoral-students"}, "sulf": {"label": "SULF / Academic Positions, Swedish academic salaries 2024", "url": "https://academicpositions.com/career-advice/professor-salaries-sweden"}, "legi": {"label": "Legifrance, Arrete 26 Dec 2022 (contrat doctoral)", "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000046820745"}, "mcf": {"label": "Maitre de conferences traitement grid (DGAFP indices) / RIPEC", "url": "https://fr.wikipedia.org/wiki/Ma%C3%AEtre_de_conf%C3%A9rences_(France)"}, "pufr": {"label": "Salaire professeur d'universite 2026 (grilles + RIPEC)", "url": "https://www.blog-rh.com/salaire-fonctionnaire/salaire-enseignant/professeur-universite/"}, "cnrsfr": {"label": "CNRS / contractual researcher pay (estimate)", "url": "https://cgt.fercsup.net/les-dossiers/statuts-carrieres/traitements/"}, "ufu": {"label": "UFU official salary table, effective 01/01/2025 (Lei 12.772)", "url": "https://progep.ufu.br/sites/proreh.ufu.br/files/tabelasalarialms01012025.pdf"}, "cnpq": {"label": "CNPq / FAPESP scholarship value tables (2025)", "url": "https://fapesp.br/valores/bolsasnopais"}, "thai": {"label": "Eduzones, Thai university salary scale (Naresuan) 2025", "url": "https://www.eduzones.com/2025/02/05/teacher-14/"}, "ces": {"label": "SENESCYT / El Telegrafo escalafon figures (2013, dated)", "url": "https://www.eltelegrafo.com.ec/noticias/sociedad/4/un-docente-universitario-gana-ahora-2-967-infografia"}, "idn": {"label": "PP 5/2024 + tunjangan rules; KIKA national lecturer survey (2023)", "url": "https://economica.id/gaji-beban-dan-potensi-dosen-dari-perspektif-berbagai-negara/"}, "dbm": {"label": "DBM-CHED Joint Circular 3 s.2022; EO 64 (2024), NBC 597", "url": "https://salarygrades.ph/university-professor-salary/"}, "utag": {"label": "UTAG / MyJoyOnline + Ghanamma lecturer pay reporting (2021-22, dated)", "url": "https://www.ghanamma.com/2022/01/18/salary-scale-of-university-lecturers-in-ghana-2022-23/"}, "eth": {"label": "The Reporter Ethiopia / Addis Fortune; Haramaya study (2021)", "url": "https://www.thereporterethiopia.com/25620/"}, "co1279": {"label": "Decreto 1279/2002 + 2024 valor del punto; U. Antioquia study (2024)", "url": "https://minciencias.gov.co/sites/default/files/upload/reglamentacion/decreto-1279-2002.pdf"}, "minc": {"label": "Minciencias becas doctorados nacionales (verify convocatoria)", "url": "https://minciencias.gov.co/"}, "sen": {"label": "SNESUP proposed grid (2010, contested) + CNU Senegal fiche", "url": "https://www.galaxie.enseignementsup-recherche.gouv.fr/ensup/pdf/EC_pays_etrangers/Afrique/Senegal.pdf"}, "ugc": {"label": "UGC 7th CPC pay matrix; UGC official fellowship page (JRF/SRF)", "url": "https://www.ugc.gov.in/pdfnews/7077481_Revision-of-Pay-of-teachers.pdf"}, "icmr": {"label": "ICMR Post Doctoral Research order; SERB N-PDF", "url": "https://www.icmr.gov.in/post-doctoral-research"}, "hec": {"label": "HEC Revised Tenure Track Salary notification (2021)", "url": "https://www.hec.gov.pk/english/services/universities/FP/Documents/Gov.%20Notification%202021.pdf"}, "ipfp": {"label": "HEC IPFP Phase-II financial support", "url": "https://www.hec.gov.pk/english/NAHE/IPFP/Pages/Financial-Support.aspx"}, "hecphd": {"label": "HEC indigenous PhD scholarship stipend (verify schedule)", "url": "https://www.hec.gov.pk/"}, "wb": {"label": "World Bank WDI: PA.NUS.PPP (PPP factor) and PA.NUS.FCRF (FX), 2024", "url": "https://data.worldbank.org/indicator/PA.NUS.PPP"}}, "factors": {"USA": {"fx": 1.0, "ppp": 1.0, "cur": "USD", "grp": "dev"}, "Sweden": {"fx": 10.567636, "ppp": 8.490485, "cur": "SEK", "grp": "dev"}, "France": {"fx": 0.92389, "ppp": 0.681239, "cur": "EUR", "grp": "dev"}, "Brazil": {"fx": 5.388935, "ppp": 2.487317, "cur": "BRL", "grp": "emrg"}, "Thailand": {"fx": 35.293538, "ppp": 10.492373, "cur": "THB", "grp": "emrg"}, "Colombia": {"fx": 4074.434167, "ppp": 1443.718515, "cur": "COP", "grp": "emrg"}, "Philippines": {"fx": 57.290655, "ppp": 19.356533, "cur": "PHP", "grp": "emrg"}, "Pakistan": {"fx": 278.580716, "ppp": 66.959149, "cur": "PKR", "grp": "emrg"}, "India": {"fx": 83.669282, "ppp": 20.421988, "cur": "INR", "grp": "emrg"}, "Senegal": {"fx": 606.345298, "ppp": 212.040443, "cur": "XOF", "grp": "emrg"}, "Ecuador": {"fx": 1.0, "ppp": 0.434002, "cur": "USD", "grp": "emrg"}, "Indonesia": {"fx": 15855.448287, "ppp": 4747.908576, "cur": "IDR", "grp": "emrg"}, "Ghana": {"fx": 14.181942, "ppp": 4.233403, "cur": "GHS", "grp": "emrg"}, "Ethiopia": {"fx": 82.601336, "ppp": 27.143917, "cur": "ETB", "grp": "emrg"}}};
+const CFG = {"stages": ["assistant", "postdoc", "doctoral"], "ppp": false};
+const STAGE_META = {
+  senior:    {n:"01", label:"Senior scholars / full professors", desc:"Top of the academic ladder \u2014 full professors and equivalent senior chairs."},
+  assistant: {n:"02", label:"Assistant professors", desc:"Entry-level tenure-track or equivalent junior faculty (lecturer grade where noted)."},
+  postdoc:   {n:"03", label:"Postdocs", desc:"Postdoctoral researchers \u2014 fixed-term, post-PhD positions."},
+  doctoral:  {n:"04", label:"Doctoral students", desc:"PhD students, funded by employment salary or stipend/fellowship as noted."}
+};
+const FLAG_TXT = {
+  dated:"Figure is several years old; treat with caution.",
+  estimate:"Estimate \u2014 no single official figure.",
+  approx:"Approximate \u2014 varies by level/step.",
+  proposed:"From a proposed/contested union grid, not a confirmed scale.",
+  proxy:"Nearest available academic grade used as a proxy.",
+  verify:"Reported amount; verify against the latest official schedule."
+};
+const REL_LABEL={HR:"High reliability",MR:"Medium reliability",LR:"Low reliability",VL:"Very low",};
+const fmtFull = n => n==null?null:'$'+Math.round(n).toLocaleString('en-US');
+const fmtK = n => { if(n==null) return ''; if(n>=1000){const v=n/1000;return '$'+(v>=100?Math.round(v):v.toFixed(1).replace(/\.0$/,''))+'k';} return '$'+Math.round(n);};
+
+let state = {
+  stage: CFG.stages[0],
+  basis: 'nom',          // 'nom' | 'ppp'
+  scale: 'linear',       // 'linear' | 'log'
+  sort: 'value'          // 'value' | 'name' | 'group'
+};
+
+/* ---------------- methods strip ---------------- */
+(function(){
+  const m=[];
+  m.push('<span class="method"><b>Nominal&nbsp;USD</b> &middot; World Bank 2024 market FX</span>');
+  if(CFG.ppp) m.push('<span class="method"><b>PPP&nbsp;USD</b> &middot; World Bank 2024 PPP factors</span>');
+  m.push('<span class="method">Reliability by <b>source quality</b> (HR / MR / LR / VL)</span>');
+  m.push('<span class="method"><b>Gross</b> unless noted &middot; allowances vary</span>');
+  m.push('<span class="method">Data gaps <b>marked</b>, never filled</span>');
+  document.getElementById('methods').innerHTML=m.join('');
+})();
+
+/* ---------------- controls ---------------- */
+function seg(label, opts, key){
+  const id='seg_'+key;
+  let h='<div class="ctl"><span class="ctl-label">'+label+'</span><div class="seg" id="'+id+'" role="group" aria-label="'+label+'">';
+  opts.forEach(o=>{ h+='<button data-k="'+key+'" data-v="'+o.v+'" aria-pressed="'+(state[key]===o.v)+'">'+o.t+'</button>'; });
+  return h+'</div></div>';
+}
+(function(){
+  const stageOpts = CFG.stages.map(s=>({v:s,t:STAGE_META[s].label.replace(' / full professors','').replace('Senior scholars','Senior')}));
+  let h = seg('Career stage', stageOpts, 'stage');
+  if(CFG.ppp) h += seg('Basis', [{v:'nom',t:'Nominal'},{v:'ppp',t:'PPP'}], 'basis');
+  h += seg('Scale', [{v:'linear',t:'Linear'},{v:'log',t:'Log'}], 'scale');
+  h += seg('Sort', [{v:'value',t:'Value'},{v:'group',t:'Group'},{v:'name',t:'A\u2013Z'}], 'sort');
+  document.getElementById('ctlrow').innerHTML=h;
+  document.getElementById('ctlrow').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const k=b.dataset.k, v=b.dataset.v; if(state[k]===v) return;
+    state[k]=v;
+    document.querySelectorAll('#seg_'+k+' button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.v===v));
+    if(k==='stage'){ updateChart(); } else { updateChart(); }
+  });
+})();
+
+/* ---------------- chart ---------------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const VW=760, GUT_L=118, GUT_R=72, ROWH=30, PAD_T=14, AX_H=34;
+const svg=document.getElementById('chart');
+const tip=document.getElementById('tip');
+const barEls={}; // country -> {g,track,bar,avg,dot,vlab,clab}
+let axisG, builtFor=null;
+
+function val(c){ // returns {lo,av,hi,prim,has} for current stage+basis
+  const st=c.stages[state.stage];
+  if(!st || st.gap) return {gap:true};
+  const o = state.basis==='ppp'? st.ppp : st.nom;
+  const prim = o.av!=null?o.av : (o.hi!=null?o.hi : o.lo);
+  return {lo:o.lo,av:o.av,hi:o.hi,prim,rel:st.rel,basis:st.basis,gap:false};
+}
+function buildChart(){
+  svg.innerHTML=''; Object.keys(barEls).forEach(k=>delete barEls[k]);
+  const n=DATA.countries.length;
+  const H=PAD_T + n*ROWH + AX_H;
+  svg.setAttribute('viewBox','0 0 '+VW+' '+H);
+  axisG=document.createElementNS(SVGNS,'g'); axisG.setAttribute('class','axis'); svg.appendChild(axisG);
+  DATA.countries.forEach(c=>{
+    const g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','barrow-g');
+    const track=document.createElementNS(SVGNS,'rect'); track.setAttribute('class','bar-track');
+    track.setAttribute('x',GUT_L); track.setAttribute('height',3); track.setAttribute('rx',1.5);
+    track.setAttribute('width',VW-GUT_L-GUT_R);
+    const bar=document.createElementNS(SVGNS,'rect'); bar.setAttribute('class','bar '+c.grp);
+    bar.setAttribute('height',11); bar.setAttribute('rx',3);
+    const avg=document.createElementNS(SVGNS,'line'); avg.setAttribute('class','avgnotch');
+    const dot=document.createElementNS(SVGNS,'circle'); dot.setAttribute('class','reldot'); dot.setAttribute('r',4.6);
+    const clab=document.createElementNS(SVGNS,'text'); clab.setAttribute('class','clabel');
+    clab.setAttribute('x',GUT_L-10); clab.setAttribute('text-anchor','end'); clab.textContent=c.name;
+    const vlab=document.createElementNS(SVGNS,'text'); vlab.setAttribute('class','vlabel');
+    vlab.setAttribute('text-anchor','start');
+    g.appendChild(track); g.appendChild(bar); g.appendChild(avg); g.appendChild(dot);
+    g.appendChild(clab); g.appendChild(vlab);
+    g.addEventListener('mousemove',ev=>showTip(ev,c));
+    g.addEventListener('mouseleave',hideTip);
+    svg.appendChild(g);
+    barEls[c.name]={g,track,bar,avg,dot,vlab,clab};
+  });
+  builtFor=DATA.countries.length;
+}
+function scaleFn(maxV){
+  const x0=GUT_L, x1=VW-GUT_R, w=x1-x0;
+  if(state.scale==='log'){
+    const lo=1000, hi=Math.max(maxV,2000);
+    const a=Math.log10(lo), b=Math.log10(hi);
+    return v=> v==null?x0 : x0 + w*(Math.log10(Math.max(v,lo))-a)/(b-a);
+  }
+  return v=> v==null?x0 : x0 + w*(v/maxV);
+}
+function drawAxis(maxV,sc){
+  axisG.innerHTML='';
+  const n=DATA.countries.length, yB=PAD_T+n*ROWH+8;
+  const base=document.createElementNS(SVGNS,'line'); base.setAttribute('class','baseline');
+  base.setAttribute('x1',GUT_L); base.setAttribute('x2',VW-GUT_R); base.setAttribute('y1',yB); base.setAttribute('y2',yB);
+  axisG.appendChild(base);
+  let ticks=[];
+  if(state.scale==='log'){
+    ticks=[1000,3000,10000,30000,100000,300000];
+    ticks=ticks.filter(t=>t<=Math.max(maxV,2000)*1.05);
+  }else{
+    const steps=5; for(let i=0;i<=steps;i++) ticks.push(Math.round(maxV*i/steps));
+  }
+  ticks.forEach(t=>{
+    const x=sc(t);
+    const ln=document.createElementNS(SVGNS,'line');
+    ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('y1',PAD_T-2);ln.setAttribute('y2',yB);
+    axisG.appendChild(ln);
+    const tx=document.createElementNS(SVGNS,'text');
+    tx.setAttribute('x',x);tx.setAttribute('y',yB+14);tx.setAttribute('text-anchor','middle');
+    tx.textContent=fmtK(t); axisG.appendChild(tx);
+  });
+}
+function updateChart(){
+  // stage block highlight + chart title
+  document.getElementById('chartTitle').textContent =
+    STAGE_META[state.stage].label.replace(' / full professors','');
+  document.getElementById('chartSub').textContent =
+    (state.basis==='ppp'?'PPP-adjusted USD':'Nominal USD')+' \u00b7 annual \u00b7 '+
+    (state.scale==='log'?'log scale':'linear scale');
+  if(builtFor!==DATA.countries.length) buildChart();
+
+  // compute ordered list
+  let rows=DATA.countries.map(c=>({c,v:val(c)}));
+  if(state.sort==='name'){ rows.sort((a,b)=>a.c.name.localeCompare(b.c.name)); }
+  else if(state.sort==='group'){
+    rows.sort((a,b)=>{
+      if(a.c.grp!==b.c.grp) return a.c.grp==='dev'?-1:1;
+      return (b.v.prim||-1)-(a.v.prim||-1);
+    });
+  } else { // value
+    rows.sort((a,b)=>{
+      const av=a.v.gap?-1:(a.v.prim||0), bv=b.v.gap?-1:(b.v.prim||0);
+      return bv-av;
+    });
+  }
+  const maxV=Math.max(...rows.map(r=>r.v.gap?0:(r.v.hi||r.v.prim||0)),1);
+  const sc=scaleFn(maxV);
+  drawAxis(maxV,sc);
+
+  rows.forEach((r,i)=>{
+    const e=barEls[r.c.name]; const yTop=PAD_T+i*ROWH;
+    e.g.style.transform='translateY('+yTop+'px)';
+    const yMid=15;
+    e.track.setAttribute('y',yMid-1.5);
+    e.clab.setAttribute('y',yMid+4);
+    if(r.v.gap){
+      e.clab.classList.add('muted');
+      e.bar.style.opacity=0; e.avg.style.opacity=0; e.dot.style.opacity=0;
+      e.vlab.setAttribute('x',GUT_L); e.vlab.setAttribute('y',yMid+4);
+      e.vlab.textContent='no standardized data'; e.vlab.classList.add('nodata');
+      e.vlab.style.opacity=1;
+      return;
+    }
+    e.clab.classList.remove('muted'); e.vlab.classList.remove('nodata');
+    e.bar.style.opacity=1; e.dot.style.opacity=1;
+    const lo=r.v.lo, hi=r.v.hi, av=r.v.av, prim=r.v.prim;
+    let xA, xB;
+    if(lo!=null && hi!=null){ xA=sc(lo); xB=sc(hi); }
+    else { const p=sc(prim); xA=p-7; xB=p+7; } // single-value pill
+    if(xB-xA<6){const m=(xA+xB)/2;xA=m-3;xB=m+3;}
+    e.bar.setAttribute('x',xA); e.bar.setAttribute('width',Math.max(xB-xA,4)); e.bar.setAttribute('y',yMid-5.5);
+    if(av!=null && lo!=null && hi!=null){
+      const xv=sc(av); e.avg.style.opacity=1;
+      e.avg.setAttribute('x1',xv);e.avg.setAttribute('x2',xv);
+      e.avg.setAttribute('y1',yMid-7.5);e.avg.setAttribute('y2',yMid+7.5);
+    } else e.avg.style.opacity=0;
+    const xdot=sc(prim);
+    e.dot.setAttribute('cx',xdot); e.dot.setAttribute('cy',yMid); e.dot.setAttribute('fill','var(--rel-'+r.v.rel+')');
+    e.vlab.setAttribute('x',Math.min(xB,VW-GUT_R)+9); e.vlab.setAttribute('y',yMid+4);
+    let lab = (lo!=null&&hi!=null)? fmtK(lo)+'\u2013'+fmtK(hi) : fmtK(prim);
+    e.vlab.textContent=lab; e.vlab.style.opacity=1;
+    const estW = lab.length*6.4 + 4;
+    let lx = Math.min(xB,VW-GUT_R)+9;
+    if(lx+estW > VW-2){ // would overflow right edge -> label sits left of the bar
+      e.vlab.setAttribute('text-anchor','end'); e.vlab.setAttribute('x', Math.max(xA-9, GUT_L));
+    } else {
+      e.vlab.setAttribute('text-anchor','start'); e.vlab.setAttribute('x', lx);
+    }
+  });
+  highlightTable();
+}
+function showTip(ev,c){
+  const v=val(c);
+  let h='<b>'+c.name+'</b> &middot; '+STAGE_META[state.stage].label.replace(' / full professors','')+'<br>';
+  if(v.gap){ h+='<span class="t-rel">No standardized figure</span>'; }
+  else{
+    const lo=v.lo,hi=v.hi,av=v.av;
+    h+='<span class="t-fig">';
+    if(lo!=null&&hi!=null) h+='Range '+fmtFull(lo)+' \u2013 '+fmtFull(hi);
+    if(av!=null) h+=(lo!=null&&hi!=null?'<br>':'')+'Typical '+fmtFull(av);
+    h+='</span><br><span class="t-rel">'+(state.basis==='ppp'?'PPP-USD':'Nominal USD')
+       +' &middot; '+v.rel+' &middot; '+v.basis+'</span>';
+  }
+  tip.innerHTML=h; tip.style.opacity=1;
+  let x=ev.clientX+14,y=ev.clientY+14;
+  if(x+tip.offsetWidth>innerWidth-10)x=ev.clientX-tip.offsetWidth-14;
+  if(y+tip.offsetHeight>innerHeight-10)y=ev.clientY-tip.offsetHeight-14;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+function hideTip(){ tip.style.opacity=0; }
+
+/* ---------------- tables ---------------- */
+function relChip(rel){
+  if(rel==='\u2014'||rel==='—') return '<span class="relchip na">&mdash;</span>';
+  return '<span class="relchip '+rel+'" title="'+(REL_LABEL[rel]||'')+'">'+rel+'</span>';
+}
+function flagsHtml(flags){
+  if(!flags||!flags.length) return '';
+  return ' '+flags.map(f=>'<span class="flag" title="'+(FLAG_TXT[f]||'')+'">'+f+'</span>').join(' ');
+}
+function cells(o){ // o = nom or ppp object
+  const c=v=> v==null?'<td><span class="dash">&mdash;</span></td>':'<td>'+fmtFull(v)+'</td>';
+  return c(o.lo)+c(o.av)+c(o.hi);
+}
+function buildTables(){
+  const host=document.getElementById('tables'); host.innerHTML='';
+  CFG.stages.forEach(stage=>{
+    const meta=STAGE_META[stage];
+    const block=document.createElement('section'); block.className='stage-block'; block.dataset.stage=stage;
+    let head='<div class="stage-h"><span class="n">'+meta.n+'</span>'
+      +'<h2>'+meta.label+'</h2><span class="desc">'+meta.desc+'</span></div>';
+    // header
+    let thead;
+    if(CFG.ppp){
+      thead='<thead><tr class="grp"><th class="l" rowspan="2">Country</th>'
+        +'<th class="nom" colspan="3">Nominal USD</th>'
+        +'<th class="ppp" colspan="3">PPP USD</th>'
+        +'<th rowspan="2">Rel.</th></tr>'
+        +'<tr><th>Low</th><th>Avg</th><th>High</th><th>Low</th><th>Avg</th><th>High</th></tr></thead>';
+    } else {
+      thead='<thead><tr><th class="l">Country</th><th>Low</th><th>Average</th><th>High</th><th>Rel.</th></tr></thead>';
+    }
+    let rows='';
+    DATA.countries.forEach(c=>{
+      const st=c.stages[stage];
+      const grpTag='<span class="grp-tag '+c.grp+'">'+(c.grp==='dev'?'Developed':'Emerging')+'</span>';
+      const ncols = CFG.ppp?6:3;
+      if(st.gap){
+        rows+='<tr data-c="'+c.name+'" data-stage="'+stage+'">'
+          +'<td class="country"><span class="nm"><span class="caret">&#9656;</span>'+c.name+' '+grpTag+'</span></td>'
+          +'<td class="gapcell" colspan="'+ncols+'">'+st.note+'</td>'
+          +'<td>'+relChip('—')+'</td></tr>';
+      } else {
+        const numCells = CFG.ppp ? cells(st.nom)+cells(st.ppp) : cells(st.nom);
+        rows+='<tr data-c="'+c.name+'" data-stage="'+stage+'">'
+          +'<td class="country"><span class="nm"><span class="caret">&#9656;</span>'+c.name+' '+grpTag+flagsHtml(st.flags)+'</span></td>'
+          +numCells+'<td>'+relChip(st.rel)+'</td></tr>';
+      }
+    });
+    block.innerHTML=head+'<div class="tbl-scroll"><table>'+thead+'<tbody>'+rows+'</tbody></table></div>'
+      + legendStrip();
+    host.appendChild(block);
+  });
+  host.addEventListener('click',e=>{
+    const f=e.target.closest('.flag'); if(f){e.stopPropagation();}
+    const tr=e.target.closest('tr[data-c]'); if(!tr) return;
+    toggleDetail(tr);
+  });
+}
+function legendStrip(){
+  return '<div class="legend-strip">'
+    +'<span class="item">Reliability:</span>'
+    +'<span class="item">'+relChip('HR')+' official scales</span>'
+    +'<span class="item">'+relChip('MR')+' surveys / union / press</span>'
+    +'<span class="item">'+relChip('LR')+' dated / indirect</span>'
+    +'<span class="item">'+relChip('VL')+' crowdsourced</span>'
+    +'</div>';
+}
+function toggleDetail(tr){
+  const open=tr.classList.contains('open');
+  // close siblings in same table
+  tr.closest('tbody').querySelectorAll('tr.open').forEach(o=>{o.classList.remove('open');});
+  tr.closest('tbody').querySelectorAll('tr.detail').forEach(d=>d.remove());
+  if(open) return;
+  tr.classList.add('open');
+  const cname=tr.dataset.c, stage=tr.dataset.stage;
+  const c=DATA.countries.find(x=>x.name===cname); const st=c.stages[stage];
+  const span = (CFG.ppp?8:5);
+  const dtr=document.createElement('tr'); dtr.className='detail';
+  let blocks='';
+  const f=DATA.factors[cname];
+  if(!st.gap){
+    const L=st.local;
+    const loc = (v)=> v==null?'':v.toLocaleString('en-US');
+    let locstr=[L.lo&&('Low '+loc(L.lo)),L.av&&('Avg '+loc(L.av)),L.hi&&('High '+loc(L.hi))].filter(Boolean).join(' \u00b7 ');
+    blocks+=field('Original (local)', c.cur+' '+locstr,true);
+    blocks+=field('Basis', st.basis);
+    blocks+=field('Conversion', 'FX '+f.fx+' &middot; PPP '+f.ppp+' '+c.cur+'/$ (WB 2024)',true);
+    if(st.fund) blocks+=field('Funding', st.fund);
+    if(st.flags&&st.flags.length) blocks+=field('Flags', st.flags.map(x=>'<b>'+x+'</b> &mdash; '+(FLAG_TXT[x]||'')).join('<br>'));
+  } else {
+    if(st.fund) blocks+=field('Funding', st.fund);
+    blocks+=field('Conversion', 'FX '+f.fx+' &middot; PPP '+f.ppp+' '+c.cur+'/$ (WB 2024)',true);
+  }
+  if(st.note) blocks+='<div class="d-note"><div class="d-k">Note</div><div class="d-v">'+st.note+'</div></div>';
+  if(st.src&&st.src.length){
+    let s='<div class="d-note d-src"><div class="d-k">Source'+(st.src.length>1?'s':'')+'</div>';
+    st.src.forEach(id=>{const o=DATA.sources[id]; if(o) s+='<a href="'+o.url+'" target="_blank" rel="noopener">'+o.label+'</a>';});
+    blocks+=s+'</div>';
+  }
+  dtr.innerHTML='<td colspan="'+span+'"><div class="detail-in">'+blocks+'</div></td>';
+  tr.after(dtr);
+}
+function field(k,v,mono){ return '<div><div class="d-k">'+k+'</div><div class="d-v'+(mono?' mono':'')+'">'+v+'</div></div>'; }
+
+function highlightTable(){
+  document.querySelectorAll('.stage-block').forEach(b=>{
+    b.style.boxShadow = b.dataset.stage===state.stage ? '' : '';
+  });
+}
+
+/* ---------------- chart legend ---------------- */
+(function(){
+  const L=document.getElementById('chartLegend');
+  L.innerHTML =
+    '<span class="lg"><span class="sw" style="background:rgba(44,106,87,.30);border:1px solid var(--pine)"></span>Developed economy</span>'
+   +'<span class="lg"><span class="sw" style="background:rgba(154,123,63,.26);border:1px solid var(--brass)"></span>Emerging / developing</span>'
+   +'<span class="lg" style="margin-left:6px">Reliability dot:</span>'
+   +'<span class="lg"><span class="dot" style="background:var(--rel-HR)"></span>HR</span>'
+   +'<span class="lg"><span class="dot" style="background:var(--rel-MR)"></span>MR</span>'
+   +'<span class="lg"><span class="dot" style="background:var(--rel-LR)"></span>LR</span>'
+   +'<span class="lg"><span class="dot" style="background:var(--rel-VL)"></span>VL</span>'
+   +'<span class="lg">| bar = low\u2013high range, tick = typical</span>';
+})();
+
+/* ---------------- sources body ---------------- */
+(function(){
+  const b=document.getElementById('srcBody');
+  let h='';
+  // reliability explainer
+  h+='<h3>How reliability is rated (by source quality)</h3>'
+    +'<div class="caveats"><p>'
+    +'<b>HR</b> official government salary scales, national pay frameworks, official university tables. '
+    +'<b>MR</b> institutional reports, established salary surveys, union statistics, reputable journalism. '
+    +'<b>LR</b> older data, indirect or secondary estimates, contested/proposed grids. '
+    +'<b>VL</b> crowdsourced or anecdotal. A dash (&mdash;) means no standardized figure was located; the cell is left empty rather than estimated.'
+    +'</p></div>';
+  // factor table
+  h+='<h3>World Bank conversion factors (2024)</h3>';
+  h+='<table class="factbl"><thead><tr><th>Country</th><th>Currency</th><th>Market FX (LCU/$)</th></tr></thead><tbody>';
+  Object.keys(DATA.factors).forEach(c=>{const f=DATA.factors[c];
+    h+='<tr><td>'+c+'</td><td>'+f.cur+'</td><td>'+f.fx+'</td></tr>';});
+  h+='</tbody></table>';
+  // bibliography grouped (just list all unique sources used)
+  h+='<h3>Bibliography</h3><ul class="bib">';
+  Object.keys(DATA.sources).forEach(id=>{const o=DATA.sources[id];
+    h+='<li><b>'+o.label+'</b><br><a href="'+o.url+'" target="_blank" rel="noopener">'+o.url+'</a></li>';});
+  h+='</ul>';
+  // caveats
+  h+='<h3>Caveats</h3><div class="caveats">'
+   +'<p><b>Gross vs net differs by country.</b> France and Sweden are gross/brut; Ecuador appears net; India distinguishes basic vs gross (DA/HRA roughly double the basic). Each row\u2019s basis is shown in its detail panel.</p>'
+   +'<p><b>Allowances dominate several systems.</b> India (DA ~55\u201358%, HRA), Indonesia (tunjangan profesi/kehormatan) and Pakistan (TTS vs BPS) mean base pay alone understates take-home; \u201cgross with allowances\u201d is noted where used.</p>'
+   +'<p><b>Currency depreciation distorts nominal USD.</b> The Ghanaian cedi, Ethiopian birr and Pakistani rupee have lost value, so dated local figures converted at 2024 FX understate real local purchasing power.</p>'
+   +'<p><b>Some cells are flagged.</b> Ecuador (2013), Senegal (2010 proposed grid), Ghana &amp; Ethiopia (press/union, professor grade missing), Thailand (single-university scale) and several doctoral stipends are estimates or dated; they carry a flag and appear in a distinct style. African professor grades and several doctoral stipends remain genuine data gaps.</p>'
+   +'<p>Figures reflect 2024\u20132026 sources as available. AAUP, NIH and France\u2019s RIPEC update annually \u2014 re-pull before any future republication.</p>'
+   +'</div>';
+  b.innerHTML=h;
+})();
+
+buildTables();
+buildChart();
+updateChart();
+window.addEventListener('resize',()=>{}); // viewBox handles scaling
+</script>
+</body>
+</html>
